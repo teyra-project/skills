@@ -1,0 +1,102 @@
+import { form } from "std/forms";
+import { createScope, scoped } from "std/reactivity";
+import { expect } from "std/testing";
+import {
+    Align,
+    Button,
+    Column,
+    Node,
+    Text,
+    currentTheme,
+    dispatch,
+    uiKey,
+    withTheme
+} from "std/ui";
+import { style } from "std/ui/styles";
+import {
+    KitAppearance,
+    contrastPasses,
+    standardContrastPolicy,
+    themeForAppearance
+} from "std/ui/theme";
+
+const preferences = form({
+    muted: false
+});
+
+export style alerts {
+    panel: Column {
+        padding: 16px;
+        gap: 8px;
+
+        @container (width <= 300px) {
+            padding: 12px;
+        }
+    }
+
+    action: Button {
+        size: 15px;
+        fontWeight: 500;
+        padding: 13px;
+        radius: 12px;
+    }
+}
+
+fn Notifications(): Node {
+    const theme = currentTheme();
+    const muted = preferences.values.muted;
+    return (
+        <Column background={theme.surface} style={alerts.panel}>
+            <Text fontWeight={600} value="Уведомления" />
+            <Text color={theme.muted} value={muted ? "Без звука" : "Со звуком"} />
+            <Button
+                align={Align.Center}
+                background={theme.inputBackground}
+                color={theme.text}
+                key="settings/sound"
+                onClick={() => {
+                    preferences.values.muted = !preferences.values.muted;
+                }}
+                style={alerts.action}
+                value={muted ? "Включить звук" : "Выключить звук"}
+            />
+        </Column>
+    );
+}
+
+fn checkAction(view: &Node, expected: string) {
+    match &view {
+        Node.Column(box) => {
+            match &box.children[2] {
+                Node.Button(button) => {
+                    expect(button.value).toBe(expected);
+                    expect(button.fontWeight).toBe(500);
+                    const minimum = standardContrastPolicy().normalText;
+                    expect(contrastPasses(button.color, button.background, minimum)).toBeTrue();
+                },
+                _ => {
+                    panic("expected an action");
+                }
+            }
+        },
+        _ => {
+            panic("expected a panel");
+        }
+    }
+}
+
+test "a setting belongs to its window and keeps its action readable" {
+    const key = uiKey("settings/sound");
+    for (const mode of [KitAppearance.Light, KitAppearance.Dark]) {
+        const owner = createScope();
+        const theme = themeForAppearance(mode, false);
+        const render = (): Node => withTheme(&theme, Notifications);
+        const initial = scoped(&owner, render);
+        checkAction(&initial, "Выключить звук");
+        expect(scoped(&owner, () => dispatch(&initial, key))?).toBeTrue();
+        expect(scoped(&owner, () => preferences.values.muted)).toBeTrue();
+        const next = scoped(&owner, render);
+        checkAction(&next, "Включить звук");
+        owner.dispose()?;
+    }
+}

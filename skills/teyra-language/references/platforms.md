@@ -1,0 +1,34 @@
+# SDK and platform work
+
+## Separate the sources of truth
+
+- Use the executable selected by the project and identify its corresponding SDK. The same version string can cover different snapshots. A changed file under `std/` does not update a built compiler, neighboring bundle or an old generated app. Check `TEYRA_STD_BUNDLE`, `TEYRA_STD_SOURCE_DIR` and `TEYRA_STD_MANIFEST` overrides before interpreting a mismatch.
+- Use the public package first. Trace named exports to their defining module, then follow the selected platform provider. For local extensionless imports check OS-specific files first, then desktop or mobile, then the shared fallback. Check the allowed target in the catalog. An Android provider is distinct from a Linux provider.
+- For a new export or dependency inspect `tools/standard_exports.json`, `tools/generate_catalog.te`, `tools/generate_sources.te`, `tools/generate_std_bundle.te` and the repository's current build instructions. Refresh affected indexes, generated sources and the bundle with a compatible toolchain. Verify a downstream import with the regenerated bundle. Keep generated artifacts out of source commits unless they are tracked source inputs.
+- Test the public call, the failing branch and cleanup. Check real platform combinations with explicit targets. Use a native smoke test for host lifetimes, UI thread dispatch, permissions, packaging, ABI and system services. Record the host and target separately.
+
+## Native hosts and resources
+
+Follow [native integration](https://movpushmov.dev/teyra-language/en/book/native/) and the [platform guide](https://movpushmov.dev/teyra-language/en/book/platforms/). For variadic calls, confirm the fixed parameters and promoted argument types against the actual platform ABI. Keep dynamic function addresses and callbacks within the owning library's lifetime. Prefer a typed SDK provider in ordinary application code.
+
+When adjusting a generated mobile host, inspect `compiler/create/app_sources.te`, `compiler/create/mobile_templates/ios_swift.te.in` and `tools/generate_create_mobile_hosts.te`. Refresh `compiler/create/mobile_sources.te` when the inputs change. Exercise a clean generated app to verify the host actually contains the bridge. Preserve user edits to an existing native project.
+
+- **Media.** Check permission, limited access, cancellation, output limits and release of the active handle. Inspect `std/calls/mobile_media`, `std/media/video/recorder` and the host dependency separately. Use the [SDK media guides](https://movpushmov.dev/teyra-language/en/sdk/) and the `teyra-ui` host reference.
+- **Transfers.** Use `std/system/transfers/mobile_downloads` and `std/system/transfers/mobile_uploads` on the UI owner. Keep a stable application job key across recreation. Before publishing a result, verify both OS completion and application-level authorization, size and integrity. Check [transfer lifetimes](https://movpushmov.dev/teyra-language/en/sdk/system/transfers/).
+- **Streaming.** The optional payload observer of `EventSource.https` reports HTTP body bytes including event framing and heartbeat lines. It excludes TLS and HTTP headers. Prevent unbounded queuing. Test interruption, reconnection and cleanup with a local endpoint.
+- **Time.** For future civil dates, use `TimeZone.load` and `ZonedDateTime.fromLocal` with an explicit policy for skipped and repeated local times. Verify the device's zone database on the target. Fixed offsets cannot predict later clock changes.
+- **Performance.** Check whether a worker can transfer the specific payload on the selected platform. Bound input sizes and callback queues. Avoid synchronous I/O in repeatable view builders. Measure a representative action in both an idle and a busy frame.
+
+## Compiler, editor and documentation parity
+
+Run the smallest failing program and a complete entry point with the same compiler and target. When fixing memory safety, test the last read, attempted conflicting borrow, mutation after the loan ends and cleanup. For a public language feature check syntax, typing, execution, formatting, lint and IDE behavior.
+
+For JSX use the language server built from `extensions/jsx/lsp.te` beside the matching compiler. For `teyra lsp --stdio`, wait for `initialize` before `initialized`. Open a document, verify hover, definition and completion, then wait for the `shutdown` reply before `exit`. Use UTF-16 positions and byte counts for message framing. The documentation repository's `scripts/check-book-tools.mjs` exercises this sequence.
+
+For the [SDK pages](https://movpushmov.dev/teyra-language/en/sdk/), keep catalog, call checks and test snippets on the same committed SDK revision. Add both language variants to `data/notes/`. Split notes by parameters when overloads have different behavior. Document differences between Preview and main, including code that only works on one platform. Check the full reader examples with both matching compilers. The documented workflow uses `check:typed --all --write` for main and `check:typed --preview --all --write` for Preview. When a call fails, separate a missing public import from an error inside the installed SDK. Recheck the smallest standalone source. Keep the active catalog intact until the candidate passes `check:api`. Use `activate:api` for the local switch, then rebuild and check both languages.
+
+A local build does not publish the site. If a static deployment is authorized, verify the exact deployed `dist/` with `pnpm run check:public` and append changed paths such as `sdk/system/sensors/`. Confirm the revision in the live book and SDK directory before reporting a publication.
+
+In `teyra-docs`, organize the SDK by import path. Use `/sdk/std/<name>/` for a library and its full nested path for submodules. Keep related calls in a single scenario. Split independent workflows, such as creating an app window and replacing its title bar. Put a working program in `examples/`, add the question, explanation, outcome and symbol links in both languages under `data/recipes/`, and document parameters, returns, errors and events under `data/contracts/`. Look up an exact import or `std/text#split` in the SDK search. Explicit imports, relative companion files and re-exports of the same declaration are indexed automatically. Check the program on each supported compiler before linking it. Run the site checks with the active catalog to catch broken imports and anchors.
+
+For a standalone snippet without tests or a main function, append `fn main(): int => 0;` to a disposable copy and run `teyra check file.te` with the required target. Use `--lib` only for a native library with an appropriate export. Keep type checking, building and device tests separate in the report. For example, the [WASI color example](https://movpushmov.dev/teyra-language/en/sdk/std/random/#use-core-random) can pass `check` while the WASI executable still fails to build.

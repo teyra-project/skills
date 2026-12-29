@@ -1,0 +1,134 @@
+import {
+    clone,
+    read,
+    share,
+    write
+} from "std/memory";
+import { expect } from "std/testing";
+import {
+    Button,
+    Column,
+    Font,
+    Node,
+    Text,
+    Theme,
+    ThemeProvider,
+    ThemeTypography,
+    UiRenderBackend,
+    UiRenderDrawing,
+    WindowSize,
+    paint,
+    styleFlags,
+    withUiRenderDrawing,
+    withUiTextScale,
+    withUiViewport
+} from "std/ui";
+
+// Replace this subtree with the component under test, retaining its actual theme.
+fn content(): Node => (
+    <ThemeProvider
+        theme={new Theme {
+            typography: new ThemeTypography {
+                body: 20.0
+            }
+        }}
+    >
+        <Column gap={8.0} padding={16.0}>
+            <Text fontWeight={600} letterSpacing={-0.25} lineHeight={20.0} value="Профиль" />
+            <Button key={1} value="Изменить" />
+        </Column>
+    </ThemeProvider>
+);
+
+struct Sample {
+    labels: float[][];
+    hits: float[][];
+    height: float;
+}
+
+// Record [x, y, available width, resolved font size, style flags] and [x, y, w, h].
+// Synthetic one-line height = font size. Use a native capture to verify font metrics.
+fn sample(width: float, scale: float, make: fn(): Node): Result<Sample, string> {
+    const viewport = new WindowSize {
+        width,
+        height: 780.0,
+        scale: 3.0
+    };
+
+    const node = withUiViewport(&viewport, () => withUiTextScale(scale, make));
+    const labels = share<float[][]>([]);
+    const hits = share<float[][]>([]);
+    const backend = share(
+        new UiRenderBackend {
+            clear: _color => true,
+            rect: (_x, _y, _w, _h, _radius, _color) => true,
+            text: (_value, x, y, w, size, _color) => {
+                write(labels, rows => {
+                    rows.push([x, y, w, size, 0.0]);
+                });
+                return true;
+            },
+            measureText: (_value, _width, size, _color) => size,
+            semanticText: (_key, _value, _x, _y, _w, _h) => true,
+            buttonRegion: (_key, _value, x, y, w, h) => {
+                write(hits, rows => {
+                    rows.push([x, y, w, h]);
+                });
+                return true;
+            },
+            buttonFocused: _key => false
+        }
+    );
+    const drawing = share(
+        new UiRenderDrawing {
+            styledText: (_value, x, y, w, size, _color, flags, _lines) => {
+                write(labels, rows => {
+                    rows.push([x, y, w, size, f64(flags)]);
+                });
+                return true;
+            },
+            measureStyled: (_value, _width, size, _flags, _lines) => size,
+            pushClip: (_x, _y, _w, _h) => true,
+            popClip: () => true
+        }
+    );
+    const height = withUiRenderDrawing(backend, drawing, () => paint(&node, 0.0, 0.0, width))?;
+    return Ok(new Sample {
+        labels: read(labels, rows => clone(rows)),
+        hits: read(hits, rows => clone(rows)),
+        height
+    });
+}
+
+test "page inset, control padding, weight and touch bounds" {
+    const result = sample(390.0, 1.0, content)?;
+    const title = f64(styleFlags(Font.Sans, false, false, false, 600, -0.25, 20.0));
+    expect(result.labels)
+        .toEqual([[16.0, 16.0, 358.0, 20.0, title], [26.0, 54.0, 338.0, 20.0, 0.0]]);
+    expect(result.hits).toEqual([[16.0, 44.0, 358.0, 40.0]]);
+    expect(result.height).toBe(100.0);
+}
+
+test "narrow window, larger text, same horizontal insets" {
+    const result = sample(320.0, 1.2, content)?;
+    const title = f64(styleFlags(Font.Sans, false, false, false, 600, -0.30, 24.0));
+    expect(result.labels)
+        .toEqual([[16.0, 16.0, 288.0, 24.0, title], [26.0, 58.0, 268.0, 24.0, 0.0]]);
+    expect(result.hits).toEqual([[16.0, 48.0, 288.0, 44.0]]);
+    expect(result.height).toBe(108.0);
+}
+
+fn form(warning: &string): Node => (
+    <Column gap={19.0}>
+        <Button key={2} height={35.0} padding={0.0} value="Project" />
+        {warning.length > 0 && <Text value={clone(warning)} size={13.0} />}
+        <Button key={3} height={41.0} padding={0.0} value="Save" />
+    </Column>
+);
+
+test "optional validation text adds a line and another gap only while visible" {
+    const valid = sample(390.0, 1.0, () => form(""))?;
+    expect(valid.hits[1]).toEqual([0.0, 54.0, 390.0, 41.0]);
+    const invalid = sample(390.0, 1.0, () => form("Check the time"))?;
+    expect(invalid.hits[1]).toEqual([0.0, 86.0, 390.0, 41.0]);
+}
