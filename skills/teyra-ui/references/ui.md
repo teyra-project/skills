@@ -2,6 +2,20 @@
 
 ## Check the book examples
 
+When the project compiler has `teyra sdk`, request only the relevant row. With MCP use the same query, target and limit. For example, `teyra_sdk_inspect` accepts `{"query":"std/ui#Text","target":"ios"}`.
+
+| Decision | Query |
+| --- | --- |
+| Font weight, tracking, line height and nullable properties | `teyra sdk inspect 'std/ui#Text' --json` |
+| Valid style targets, states, fields, parts and transitions | `teyra sdk inspect 'std/ui/styles#style' --json` |
+| Reuse an animation across files | `teyra sdk examples 'std/ui/styles/animation#animation' --limit 1 --json` |
+| Decide whether to virtualize fixed-height rows | `teyra sdk examples 'std/ui/kit/virtual#VirtualList' --limit 1` |
+| Bind a real form editor | `teyra sdk inspect 'std/ui/forms#bindTextField'` |
+| Register a window event once | `teyra sdk examples 'std/ui/application#UIApplication.on' --limit 1` |
+| Replace window chrome | `teyra sdk examples 'std/ui/application#CompactTitleBar' --limit 1` |
+
+For styles, inspect `results[0].syntax.groups` for the selected control. A JSX property may have no corresponding style property. Keep the paths of each example's `companions` when copying a multi-file scenario. Check `kind` and `checkedTarget`. A `typecheck` example does not render a screen. For older compilers use the [window event](https://movpushmov.dev/teyra-language/en/sdk/std/ui/application/#use-window-focus) and [compact title bar](https://movpushmov.dev/teyra-language/en/sdk/std/ui/application/#use-window-titlebar) book examples.
+
 In a sibling `teyra-docs` checkout, open `docs/en/book/applications/index.md` and the relevant `docs/en/sdk/ui/<topic>/index.md`. For Russian, omit `en/`. Paths below are relative to `teyra-docs/examples/`. The `main/` directory also contains examples covered by Preview 8. Check the selected overload and target for your installed version. The [book](https://movpushmov.dev/teyra-language/en/book/applications/) embeds the sources if you only have a compiler.
 
 Point `TEYRA_DOCS` at that checkout and set `TEYRA_MAIN` or `TEYRA_PREVIEW` to the absolute path of the corresponding executable. Run the matching commands.

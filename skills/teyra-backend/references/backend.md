@@ -4,6 +4,38 @@
 
 Пути к `.te` даны от `$TEYRA_DOCS/examples/`, пути `docs/` от корня `teyra-docs`. Проверяй на своей сборке. В Preview 8 проверяй и примеры из папки `main/`.
 
+## Версия и примеры
+
+Запрос `teyra sdk inspect 'std/net/messages#MessagePool.listen' --lang ru` показывает несколько перегрузок. Проверь тип обработчика и момент отписки. В `examples` запись `scenario` содержит ожидаемый результат, `snippet` можно проверить отдельно, добавив `appendForCheck` в копию, а `typecheck` демонстрирует вызов внутри незапущенной функции. Если нужны дополнительные результаты, передай `nextOffset` через `--offset`.
+
+### Проверка по исходникам книги
+
+Из корня проекта укажи путь к соседнему репозиторию книги или используй уже заданный `TEYRA_DOCS`. Для `TEYRA` подставь исполняемый файл проекта.
+
+```sh
+TEYRA_DOCS="${TEYRA_DOCS:-../teyra-docs}"
+export TEYRA="${TEYRA:-teyra}"
+"$TEYRA" --version
+node "$TEYRA_DOCS/scripts/sdk/lookup.mjs" 'std/app#App.getPathQuery' --version preview
+node "$TEYRA_DOCS/scripts/sdk/lookup.mjs" 'std/net/messages#MessagePool.listen' --version main
+node "$TEYRA_DOCS/scripts/sdk/lookup.mjs" queryAsyncUntil --lang ru --limit 5 --json
+```
+
+Сверь импорт, тип результата, версию и платформу. Первые два запроса находят конкретные методы, третий ищет имя в обеих версиях. Если соседней копии нет, открой [книгу](https://movpushmov.dev/teyra-language/book/) и [библиотеки SDK](https://movpushmov.dev/teyra-language/sdk/). Разделы SDK совпадают с путями импорта. Для HTTP начни с [маршрута в std/app](https://movpushmov.dev/teyra-language/sdk/std/app/#use-http), для потока сообщений открой [std/net/websocket](https://movpushmov.dev/teyra-language/sdk/std/net/websocket/#use-websocket). Под примерами проверь сигнатуры и типы событий. При расхождении проверь минимальный пример тем же компилятором, которым собирается приложение.
+
+Для установленной Preview проверь [совместимость вызовов](https://movpushmov.dev/teyra-language/sdk/compatibility/). В ответе `--json` смотри `exampleChecks.preview.passed`, цель `target` и предупреждение `warning`. Проверь нужный метод отдельно на цели сервера, прежде чем подключать сбор метрик. При отсутствии отчёта проверь вызов вручную.
+
+Для быстрой проверки выбери команду под версию `TEYRA`.
+
+```sh
+# Preview 8
+node "$TEYRA_DOCS/scripts/check-examples.mjs" --preview typed-server-test.te main/declared-routes-test.te main/message-pool-test.te main/rollback-test.te orm-lookup-test.te orm-migration-test.te
+# main
+node "$TEYRA_DOCS/scripts/check-examples.mjs" typed-server-test.te main/declared-routes-test.te main/message-pool-test.te main/rollback-test.te orm-lookup-test.te orm-migration-test.te
+```
+
+Флаг `--preview` помечает отчёт. Путь к компилятору задаёт `TEYRA`. Скрипт копирует примеры во временную папку, запускает файлы с тестами через `test --memory-check --jobs 1`, остальные проверяет через `check`. При изменении сервиса добавь регрессионный тест в сам проект, собери его точку входа и проверь затронутый путь от клиента до результата. В отчёте укажи версию, цель, команды, наблюдения и непроверенные зависимости.
+
 ## HTTP
 
 [Сервер](https://movpushmov.dev/teyra-language/sdk/network/server/) · [Обработка ошибок](https://movpushmov.dev/teyra-language/book/errors/)

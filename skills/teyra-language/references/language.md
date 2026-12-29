@@ -2,9 +2,25 @@
 
 ## Find an API
 
+Use the executable selected by the project. Test for `teyra sdk --help` first. The offline catalog travels with newer compiler builds. The public Preview 8 release predates this command. A matching SDK can answer from any directory.
+
+```sh
+teyra sdk search "виртуальный список" --lang ru --limit 3 --json
+teyra sdk inspect 'std/ui/kit/virtual#VirtualList' --target ios --json
+teyra sdk examples 'std/ui/kit/virtual#VirtualList' --limit 1 --json
+```
+
+- `search` returns a short list of references. Use public modules first. Pass the exact case and path of the selected `ref` to `inspect`. A module opens an overview. `module#Type` lists its fields, `module#Type.method` or `module#function` shows declarations, targets, imports and any documented errors. Preserve `&`, `&mut`, `&move`, nullability, type parameters and default values. Check every matching overload before choosing.
+- Set `--target` to the project's OS or target triple. A matching platform indicates a declaration. Devices may still need permissions, providers and services. `revision` identifies the SDK sources behind the book. Check the project compiler's version separately.
+- With MCP, pass the query as `query` and optional `target`, `limit`, `offset` and `lang` to the corresponding tool. Use one interface per lookup. Follow `nextOffset` only when relevant. Stop after the needed result. The tools return CLI JSON in one text block.
+- For a `scenario`, read `expect` and keep `companions` at the stated relative paths. Inspect prerequisites, assets and side effects before running code. A `snippet` needs `appendForCheck` only in a disposable copy. A `typecheck` contains a function that is never called. Its `checkedTarget` records which compiler target accepted the sample. When a type leads to a factory or method, use the returned callable `ref`.
+- Exit 1 means an empty page. Check `total`, path, spelling, case and target. A missing example does not imply a missing API. Try the exact declaration or its module. Exit 2 means invalid input or a mismatched SDK. Correct the arguments or use the SDK selected by the project. Never silently switch compilers to obtain a passing check.
+
+### Older releases and comparing editions
+
 Use the [Book](https://movpushmov.dev/teyra-language/en/book/), the [SDK library search](https://movpushmov.dev/teyra-language/en/sdk/) and the page for the exact import. For example, [std/text](https://movpushmov.dev/teyra-language/en/sdk/std/text/) includes usage, function signatures and types. Remove `en/` for Russian. A directory such as `std/db` groups packages. Import an actual package such as `std/db/sqlite`. Read the task example and its expected output, then use the API section below it to check types, ownership and overloads. Search `module#symbol` or a call like `Field.bind(connect)`. Check the version and platform badges on the specific overload.
 
-Compiler syntax packages appear under their import names on [the SDK syntax pages](https://movpushmov.dev/teyra-language/en/sdk/?kind=syntax). Use [`command`](https://movpushmov.dev/teyra-language/en/sdk/std/console/commands/) for a CLI descriptor and [`model`](https://movpushmov.dev/teyra-language/en/sdk/std/ml/models/) for a network description. Check availability with the project's compiler. The offline declaration lookup covers regular exports.
+Compiler syntax packages appear under their import names on [the SDK syntax pages](https://movpushmov.dev/teyra-language/en/sdk/?kind=syntax). Use [`command`](https://movpushmov.dev/teyra-language/en/sdk/std/console/commands/) for a CLI descriptor and [`model`](https://movpushmov.dev/teyra-language/en/sdk/std/ml/models/) for a network description. Check availability with the project's compiler. The compiler's built-in lookup includes syntax packages. The Node lookup below covers ordinary exports.
 
 If a local `teyra-docs` checkout is available, set `TEYRA_DOCS` to its root. Run the lookup from any directory with Node. It reads the checked catalog and needs no server.
 

@@ -13,20 +13,15 @@ description: Build, debug, review and test Teyra backend services. Use for Teyra
 
 Найди компилятор проекта и целевую платформу. Сборка из исходников и Preview 8 (`v0.106.0-preview.8`) могут обе печатать `teyra 0.106.0 (release preview)`. Установи происхождение бинарника и версию его SDK. Проверь нужную перегрузку коротким вызовом на выбранной цели.
 
-Из корня проекта укажи путь к соседнему репозиторию книги или используй уже заданный `TEYRA_DOCS`. Для `TEYRA` подставь исполняемый файл проекта.
+Если компилятор поддерживает `teyra sdk --help`, перед новой обёрткой поищи готовый API. Запроси нужный метод целиком и один пример. Подставь реальную цель проекта.
 
 ```sh
-TEYRA_DOCS="${TEYRA_DOCS:-../teyra-docs}"
-export TEYRA="${TEYRA:-teyra}"
-"$TEYRA" --version
-node "$TEYRA_DOCS/scripts/sdk/lookup.mjs" 'std/app#App.getPathQuery' --version preview
-node "$TEYRA_DOCS/scripts/sdk/lookup.mjs" 'std/net/messages#MessagePool.listen' --version main
-node "$TEYRA_DOCS/scripts/sdk/lookup.mjs" queryAsyncUntil --lang ru --limit 5 --json
+teyra sdk search 'WebSocket' --limit 3 --lang ru
+teyra sdk inspect 'std/app#App.getPathQuery' --target linux --json --lang ru
+teyra sdk examples 'std/net/messages#MessagePool.listen' --limit 1 --lang ru
 ```
 
-Сверь импорт, тип результата, версию и платформу. Первые два запроса находят конкретные методы, третий ищет имя в обеих версиях. Если соседней копии нет, открой [книгу](https://movpushmov.dev/teyra-language/book/) и [библиотеки SDK](https://movpushmov.dev/teyra-language/sdk/). Разделы SDK совпадают с путями импорта. Для HTTP начни с [маршрута в std/app](https://movpushmov.dev/teyra-language/sdk/std/app/#use-http), для потока сообщений открой [std/net/websocket](https://movpushmov.dev/teyra-language/sdk/std/net/websocket/#use-websocket). Под примерами проверь сигнатуры и типы событий. При расхождении проверь минимальный пример тем же компилятором, которым собирается приложение.
-
-Для установленной Preview проверь [совместимость вызовов](https://movpushmov.dev/teyra-language/sdk/compatibility/). В ответе `--json` смотри `exampleChecks.preview.passed`, цель `target` и предупреждение `warning`. Проверь нужный метод отдельно на цели сервера, прежде чем подключать сбор метрик. При отсутствии отчёта проверь вызов вручную.
+При подключённом к тому же SDK MCP используй `teyra_sdk_search`, `teyra_sdk_inspect` и `teyra_sdk_examples`. Передавай имя в `query` и платформу в `target`. Проверь путь импорта, режимы параметров, перегрузки, ошибки и освобождение ресурсов. Не придумывай методы по аналогии. Если нет примера, посмотри точную декларацию. Для Preview 8 и старых сборок используй [поиск по книге](references/backend.md#версия-и-примеры).
 
 ## Выбери сценарий
 
@@ -40,13 +35,4 @@ node "$TEYRA_DOCS/scripts/sdk/lookup.mjs" queryAsyncUntil --lang ru --limit 5 --
 | [Типы полей, чтение и миграции](references/backend.md#orm) | `orm.te`, `orm-lookup-test.te`, `orm-migration-test.te` |
 | [Проверки перед выпуском](references/backend.md#проверки) | `session-expiry-test.te`, `webhook-replay-test.te`, `service-restart-test.te` |
 
-Для быстрой проверки выбери команду под версию `TEYRA`.
-
-```sh
-# Preview 8
-node "$TEYRA_DOCS/scripts/check-examples.mjs" --preview typed-server-test.te main/declared-routes-test.te main/message-pool-test.te main/rollback-test.te orm-lookup-test.te orm-migration-test.te
-# main
-node "$TEYRA_DOCS/scripts/check-examples.mjs" typed-server-test.te main/declared-routes-test.te main/message-pool-test.te main/rollback-test.te orm-lookup-test.te orm-migration-test.te
-```
-
-Флаг `--preview` помечает отчёт. Путь к компилятору задаёт `TEYRA`. Скрипт копирует примеры во временную папку, запускает файлы с тестами через `test --memory-check --jobs 1`, остальные проверяет через `check`. При изменении сервиса добавь регрессионный тест в сам проект, собери его точку входа и проверь затронутый путь от клиента до результата. В отчёте укажи версию, цель, команды, наблюдения и непроверенные зависимости.
+Проверь точку входа через `teyra check` и выполни тесты с `--memory-check`. Различай проверку типов, выполнение запроса и проверку на целевой платформе. Для сетевых тестов используй локальный сервер и тестовые данные.

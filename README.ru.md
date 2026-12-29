@@ -28,6 +28,25 @@ npx skills add teyra-project/skills -a codex -s "*" -y
 
 Для установки одного скилла укажи его имя вместо `"*"`. Добавь `-g`, чтобы использовать скиллы во всех проектах. Команда `npx skills add teyra-project/skills --list` показывает список без установки.
 
+## Поиск по установленному SDK
+
+Проверь `teyra sdk --help` в компиляторе проекта. В сборках с этой командой агент
+может без сети найти компонент, прочитать его контракт и запросить один пример.
+
+```sh
+teyra sdk search "виртуальный список" --lang ru --limit 3
+teyra sdk inspect 'std/ui/kit/virtual#VirtualList' --target ios --lang ru --json
+teyra sdk examples 'std/ui/kit/virtual#VirtualList' --lang ru --limit 1
+```
+
+Для MCP запусти `teyra sdk mcp --stdio` с тем же компилятором. Команда регистрации
+в Codex — `codex mcp add teyra-sdk -- teyra sdk mcp --stdio`. Если проект закреплён
+за конкретной сборкой, укажи полный путь к ней. Три инструмента только для чтения
+принимают `query` и необязательные `target`, `lang`, `limit`, `offset`. Ответ приходит
+одним текстовым блоком с JSON.
+
+Для Preview 8 и более ранних сборок остаётся [поиск по книге и сигнатурам](skills/teyra-language/references/language.md#find-an-api).
+
 ## Какой скилл выбрать
 
 | Скилл | Для каких задач |

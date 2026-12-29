@@ -28,6 +28,25 @@ npx skills add teyra-project/skills -a codex -s "*" -y
 
 To select just one skill, replace `"*"` with its name. Add `-g` for a user-wide installation. Run `npx skills add teyra-project/skills --list` to inspect the collection without installing it.
 
+## Look up the installed SDK
+
+Run `teyra sdk --help` with your project compiler. Builds with this command can look up
+the SDK offline. An agent can find a component, check its contract and request just one
+example without loading the entire book.
+
+```sh
+teyra sdk search "virtual list" --limit 3
+teyra sdk inspect 'std/ui/kit/virtual#VirtualList' --target ios --json
+teyra sdk examples 'std/ui/kit/virtual#VirtualList' --limit 1
+```
+
+For an MCP client, run `teyra sdk mcp --stdio` with the same executable. To register it
+in Codex, use `codex mcp add teyra-sdk -- teyra sdk mcp --stdio`. Use the full compiler
+path for a pinned toolchain. The three read-only tools accept `query` and optional
+`target`, `lang`, `limit` and `offset`. They return JSON in a single text block.
+
+Preview 8 and earlier builds can still use the [book and declaration lookup](skills/teyra-language/references/language.md#find-an-api).
+
 ## Choose a skill
 
 | Skill | Use it for |

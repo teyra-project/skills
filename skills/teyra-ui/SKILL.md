@@ -19,11 +19,11 @@ Start with the requested state, target host and the project's compiler, SDK and 
 
 ## Match the SDK
 
-[The Teyra Book](https://movpushmov.dev/teyra-language/en/book/) and the [SDK libraries](https://movpushmov.dev/teyra-language/en/sdk/) cover `v0.106.0-preview.8` (Preview 8) and the development branch (`main`). Check the selected declaration, overload and target. Use the edition marked on each example. Check the [window event example](https://movpushmov.dev/teyra-language/en/sdk/std/ui/application/#use-window-focus) for lifecycle changes and the separate [compact title bar example](https://movpushmov.dev/teyra-language/en/sdk/std/ui/application/#use-window-titlebar) for custom chrome. Read the method and event types in the API section below the examples. The two compilers can print the same `teyra --version` string. Check a small use with the actual compiler and matching standard library before relying on a feature.
+Use the project compiler. If `teyra sdk --help` works, search before building a control. Start with `teyra sdk search "virtual list" --limit 3`, inspect the exact result with `teyra sdk inspect 'std/ui/kit/virtual#VirtualList' --target ios`, then request one example if needed. Substitute the real target. The matching MCP tools are `teyra_sdk_search`, `teyra_sdk_inspect` and `teyra_sdk_examples`.
 
-- Preview 8 supports JSX field bindings, stable string keys, `store.value`, `std/ui/styles` and numeric font weights. Reuse a field or editor across renders. Prefer direct field reads in JSX and check the rendered result at the intended viewport and text scale.
-- For projects pinned to an older release, check the exact syntax with the project compiler before migrating a shared component.
-- With a local `teyra-docs` checkout, [look up the declaration and run the matching examples](references/ui.md#check-the-book-examples). Without a checkout, use the linked chapters and test their snippets with the installed SDK.
+Check JSX fields on the component type and style rules separately with `teyra sdk inspect 'std/ui/styles#style' --json`. Verify the supported states, parts, units and animation properties before using them. Prefer a shared control or provider over a platform branch. Keep the actual theme and editor lifetime. Validate with `teyra check` and a real render.
+
+If lookup is unavailable, including on Preview 8, [check the book examples](references/ui.md#check-the-book-examples) and the installed declarations. A shared version number does not guarantee identical APIs.
 
 ## Verify the change
 
